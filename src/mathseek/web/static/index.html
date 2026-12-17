@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathSeek — 数学公式搜索引擎</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">∫</span>
+        <span class="brand-name">MathSeek</span>
+        <span class="brand-tag">Approach0-inspired</span>
+      </a>
+      <div class="topbar-actions">
+        <span id="stats-pill" class="stats-pill">Loading index…</span>
+        <button id="inspect-btn" class="ghost-btn" type="button" title="查看公式算子树 (OPT)">OPT 树检查</button>
+        <button id="theme-btn" class="ghost-btn" type="button" title="切换浅色/深色主题">◐</button>
+        <a class="ghost-btn" href="https://github.com/Gavin-LingMing/mathseek" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1>用 LaTeX 公式搜索数学世界</h1>
+        <p class="subtitle">
+          支持<strong>算子树结构匹配</strong>（交换律归一化、变量重命名、子结构检索）+ <strong>中英双语全文检索</strong> + <strong>可选向量 RRF 混合排序</strong>。
+        </p>
+
+        <form id="search-form" class="search-card">
+          <div class="search-row">
+            <input
+              id="query-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="输入 LaTeX 公式或中英混合查询，如：\sum_{n=1}^\infty \frac{1}{n^2} 或 巴塞尔问题 $\zeta(2)$"
+            />
+            <button id="search-btn" type="submit">搜索</button>
+          </div>
+
+          <div id="live-preview" class="live-preview hidden">
+            <span class="preview-label">公式预览</span>
+            <div id="preview-render" class="preview-render"></div>
+          </div>
+
+          <div class="controls-row">
+            <div class="pill-group" role="group" aria-label="检索模式">
+              <button type="button" class="pill active" data-mode="hybrid">混合 (RRF)</button>
+              <button type="button" class="pill" data-mode="formula">仅公式结构</button>
+              <button type="button" class="pill" data-mode="text">仅文本</button>
+              <button type="button" class="pill" data-mode="dense">仅向量</button>
+            </div>
+            <div id="source-pills" class="pill-group" role="group" aria-label="来源筛选">
+              <button type="button" class="pill active" data-source="all">全部来源</button>
+              <button type="button" class="pill" data-source="mse">MSE</button>
+              <button type="button" class="pill" data-source="mathoverflow">MathOverflow</button>
+              <button type="button" class="pill" data-source="zhihu">知乎</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="examples">
+          <span class="examples-label">试试：</span>
+          <button type="button" class="chip" data-q="\sum_{n=1}^\infty \frac{1}{n^2}">$\sum \frac{1}{n^2}$ (跨变量 k/n)</button>
+          <button type="button" class="chip" data-q="x^2 + y^2 = r^2">$x^2+y^2=r^2$ (匹配 $a^2+b^2=c^2$)</button>
+          <button type="button" class="chip" data-q="\frac{\sin x}{x}">$\frac{\sin x}{x}$ (子结构检索)</button>
+          <button type="button" class="chip" data-q="高斯积分 $\int_{-\infty}^\infty e^{-x^2} dx$">高斯积分 (双语混合)</button>
+          <button type="button" class="chip" data-q="\int_0^{\pi/2} \ln(\sin x) dx">欧拉对数积分</button>
+          <button type="button" class="chip" data-q="拉格朗日中值定理">拉格朗日中值定理</button>
+        </div>
+      </section>
+
+      <section id="meta-bar" class="meta-bar hidden"></section>
+      <section id="results" class="results"></section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        MathSeek · 参考 <a href="https://github.com/approach0" target="_blank" rel="noopener">Approach0</a> 设计理念 · MIT License
+      </p>
+    </footer>
+  </div>
+
+  <!-- OPT Inspector Modal -->
+  <div id="inspect-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="inspect-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="inspect-title">公式算子树 (OPT) 与路径特征检查</h2>
+        <button id="close-modal" class="ghost-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="inspect-input-row">
+          <input id="inspect-input" type="text" value="\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}" spellcheck="false" />
+          <button id="run-inspect" type="button">解析</button>
+        </div>
+        <div id="inspect-preview" class="inspect-preview"></div>
+        <div id="inspect-summary" class="inspect-summary"></div>
+        <div class="inspect-grid">
+          <div>
+            <h3>Normalized OPT</h3>
+            <pre id="inspect-tree" class="code-box"></pre>
+          </div>
+          <div>
+            <h3>Top Leaf-Root Paths & Subtrees</h3>
+            <pre id="inspect-tokens" class="code-box"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

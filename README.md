@@ -1,0 +1,193 @@
+# MathSeek
+
+<p align="center">
+  <strong>参考 <a href="https://github.com/approach0">Approach0</a> 设计的轻量级数学公式搜索引擎</strong><br/>
+  支持 LaTeX 算子树（OPT）结构检索 + 中英双语全文检索（SQLite FTS5）+ 可选向量 RRF 混合排序
+</p>
+
+---
+
+## 为什么做 MathSeek？
+
+普通搜索引擎只把 LaTeX 当作普通字符串，导致：
+- 搜 `\sum_{n=1}^\infty \frac{1}{n^2}` 匹配不到写着 `\sum_{k=1}^\infty \frac{1}{k^2}` 的回答；
+- 搜 `x^2 + y^2 = r^2` 匹配不到 `a^2 + b^2 = c^2` 或 `c^2 = b^2 + a^2`；
+- 搜 `\frac{\sin x}{x}` 很难精准定位到它作为子结构出现的狄利克雷积分 `\int_0^\infty \frac{\sin x}{x}\,dx = \frac{\pi}{2}`。
+
+**MathSeek** 参考 Approach0 的核心思想，把 LaTeX 解析为**算子树（Operator Tree, OPT）**，通过归一化与叶到根路径（leaf-root paths）倒排索引，单文件 SQLite 即可运行，无需 ElasticSearch、Docker 或 Node.js。
+
+## 核心特性
+
+- **LaTeX 容错解析 & 算子树（OPT）**：纯 Python 递归下降解析器，支持 `\frac`、`\sqrt`、上下标、`\sum`/`\int`/`\prod`/`\lim`、三角/对数函数、希腊字母、`\mathbb`/`\mathcal`、`\binom`、`\begin{...}` 环境等，遇到未知宏自动降级不崩溃。
+- **结构归一化与跨变量匹配**：
+  - 结合律扁平化（`+`、`*`）与交换律规范排序（`a + b` = `b + a`、`a >= b` = `b <= a`）。
+  - Alpha 重命名（`x^2 + y^2 = r^2` 命中 `a^2 + b^2 = c^2`）。
+  - 子树指纹与叶到根路径（`E:` 精确路径、`A:` 抽象路径、`S:`/`T:` 子树哈希），支持子结构检索与算子加权。
+- **中英双语全文检索**：基于 SQLite FTS5，内置 CJK 二元切分（bigram）+ 英文分词，零外部 C 扩展依赖即可检索中文数学内容。
+- **可选向量检索 & RRF 混合排序**：
+  - 支持 **OpenAI 兼容接口**（OpenAI / SiliconFlow / Ollama / vLLM 等，纯标准库 `urllib.request`，无需额外 SDK）。
+  - 支持 **本地 `sentence-transformers`**（如 `BAAI/bge-m3`、`tbs17/MathBERT`）。
+  - 支持 **Reciprocal Rank Fusion (RRF)** 融合结构公式、BM25 文本、稠密向量三路召回，并在结果中透明展示各路分项得分。
+- **多数据源导入**：
+  - **Math Stack Exchange (MSE) / MathOverflow**：官方 Stack Exchange API v2.3 与 Internet Archive `Posts.xml` 流式解析（内存安全）。
+  - **知乎（合规本地导入）**：支持导入用户自己导出/保存的 JSON / JSONL / Markdown / HTML（自动将 `<img eeimg="1" alt="...">` 转为 `$...$` LaTeX）。*本项目不绕过任何网站的登录墙、验证码或反爬机制。*
+  - **通用 JSON / JSONL & REST API**：方便接入 arXiv、AoPS、ProofWiki 或个人数学笔记。
+- **开箱即用的 Web UI & CLI**：FastAPI + KaTeX 实时公式预览 + 浅色/深色主题 + **OPT 算子树在线检查器**。
+
+## 快速开始
+
+### 1. 安装
+
+要求 Python >= 3.9（内置 SQLite FTS5）。
+
+```bash
+git clone https://github.com/Gavin-LingMing/mathseek.git
+cd mathseek
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install --upgrade pip setuptools wheel
+pip install -e .
+```
+
+### 2. 初始化示例索引并启动
+
+```bash
+# 加载内置的 31 篇 MSE / MathOverflow / 知乎示例问答（157 条公式）
+mathseek init --with-sample
+
+# 启动 Web 服务
+mathseek serve
+```
+
+浏览器打开 **http://127.0.0.1:8000** 即可体验。
+
+### 3. 命令行检索与 OPT 检查
+
+```bash
+# 跨变量检索（n 命中 k）
+mathseek search '\sum_{n=1}^\infty \frac{1}{n^2}'
+
+# 中英混合检索
+mathseek search '高斯积分 $\int_{-\infty}^\infty e^{-x^2} dx$'
+
+# 仅筛选知乎结果
+mathseek search '巴塞尔问题' --source zhihu
+
+# 查看公式解析后的算子树与路径特征
+mathseek parse '\int_0^\infty \frac{\sin x}{x} dx = \frac{\pi}{2}'
+```
+
+## 导入更多真实数据
+
+### Math Stack Exchange / MathOverflow（官方 API）
+
+```bash
+# 拉取 MSE 高赞前 100 题（无需 API key 每日限 300 次请求）
+mathseek ingest se-api --site math --pages 2 --page-size 50 --sort votes
+
+# 拉取 MathOverflow 高赞前 50 题
+mathseek ingest se-api --site mathoverflow --pages 1 --page-size 50 --sort votes
+```
+
+### Stack Exchange 官方 XML Dump（全量离线导入）
+
+从 [Internet Archive Stack Exchange Dump](https://archive.org/details/stackexchange) 下载 `math.stackexchange.com.7z` 或 `mathoverflow.net.7z` 并解压出 `Posts.xml`：
+
+```bash
+# 流式导入（示例：前 10,000 条且赞数 >= 5 的问题）
+mathseek ingest se-xml /path/to/Posts.xml --site math --limit 10000 --min-score 5
+```
+
+### 知乎本地导出（JSON / JSONL / Markdown / HTML）
+
+```bash
+# 导入单个文件或整个目录（自动识别 .json / .jsonl / .md / .html）
+mathseek ingest zhihu /path/to/my-zhihu-exports/
+```
+
+Markdown 示例（支持简单 YAML frontmatter）：
+
+```markdown
+---
+title: 欧拉恒等式笔记
+url: https://www.zhihu.com/question/123456
+tags: [复变函数, 欧拉]
+---
+核心公式：$e^{i\pi} + 1 = 0$。
+```
+
+保存的知乎 HTML 中的 `<img eeimg="1" alt="...">` 会自动还原为 `$...$` 并进入公式索引。
+
+## 启用可选向量检索（RRF 混合模式）
+
+复制 `.env.example` 为 `.env` 或导出环境变量：
+
+### 方式 A：OpenAI 兼容 API（OpenAI / Ollama / SiliconFlow / vLLM 等）
+
+```bash
+export MATHSEEK_EMBED_PROVIDER=openai
+export MATHSEEK_EMBED_BASE_URL=https://api.openai.com/v1
+export MATHSEEK_EMBED_API_KEY=sk-...
+export MATHSEEK_EMBED_MODEL=text-embedding-3-small
+
+mathseek embed
+mathseek serve
+```
+
+### 方式 B：本地 `sentence-transformers`
+
+```bash
+pip install -e ".[dense]"
+export MATHSEEK_EMBED_PROVIDER=sentence-transformers
+export MATHSEEK_ST_MODEL=BAAI/bge-m3
+
+mathseek embed
+mathseek serve
+```
+
+## 项目架构
+
+```text
+src/mathseek/
+├── math/
+│   ├── extractor.py     # 从混合文本/HTML/查询中提取 LaTeX 公式（含知乎 eeimg）
+│   ├── parser.py        # 容错 LaTeX 分词器与递归下降解析器 -> OPTNode
+│   ├── normalize.py     # 结合律扁平化、交换律排序、Alpha 重命名、符号抽象
+│   └── paths.py         # Approach0 风格叶到根路径 & 子树指纹提取与加权打分
+├── index/
+│   ├── tokenizer.py     # 中英双语分词（CJK bigram + 英文标准化）
+│   ├── embeddings.py    # 可插拔向量接口（OpenAI 兼容 / sentence-transformers / hashing）
+│   └── store.py         # SQLite 索引（FTS5 + 公式路径倒排 + 向量）与 RRF 混合检索
+├── ingest/
+│   ├── base.py          # 通用 JSON / JSONL 导入
+│   ├── stackexchange.py # 官方 Stack Exchange API v2.3 与流式 Posts.xml 导入
+│   └── zhihu.py         # 知乎本地导出（JSON/Markdown/HTML）合规导入
+├── web/
+│   ├── app.py           # FastAPI 服务与 REST API
+│   └── static/          # 前端页面（KaTeX 渲染、实时预览、OPT 树检查）
+└── cli.py               # 命令行入口
+```
+
+## REST API
+
+- `GET /api/health` — 健康检查
+- `GET /api/stats` — 索引统计（文档数、公式数、路径数、向量数、各来源分布）
+- `GET /api/search?q=...&mode=hybrid&source=all&limit=20` — 检索接口
+- `POST /api/parse` — 解析 LaTeX 并返回 OPT 树及路径特征
+- `POST /api/ingest` — 批量写入 JSON 文档
+
+## 开发与测试
+
+```bash
+pip install -e ".[dev]"
+pytest -v
+```
+
+## 致谢
+
+- [Approach0 (Approach Zero)](https://github.com/approach0) — 本项目的算子树路径索引与混合数学检索设计灵感来源。
+- [KaTeX](https://katex.org/) — 快速的浏览器端 LaTeX 数学渲染。
+
+## License
+
+[MIT](./LICENSE)

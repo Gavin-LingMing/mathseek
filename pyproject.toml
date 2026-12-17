@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mathseek"
+version = "0.1.0"
+description = "Approach0-inspired math-aware search engine for LaTeX formulas and bilingual text across MSE, MathOverflow, Zhihu, and custom corpora."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Gavin-LingMing"},
+]
+keywords = ["math-search", "latex", "approach0", "information-retrieval", "operator-tree", "hybrid-search", "fastapi"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Text Processing :: Indexing",
+]
+dependencies = [
+    "fastapi>=0.110,<1.0",
+    "uvicorn>=0.27,<1.0",
+]
+
+[project.optional-dependencies]
+dense = [
+    "numpy>=1.24",
+    "sentence-transformers>=2.6",
+]
+dev = [
+    "pytest>=7.4",
+    "httpx>=0.25",
+]
+
+[project.scripts]
+mathseek = "mathseek.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Gavin-LingMing/mathseek"
+Repository = "https://github.com/Gavin-LingMing/mathseek"
+Issues = "https://github.com/Gavin-LingMing/mathseek/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mathseek = ["web/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

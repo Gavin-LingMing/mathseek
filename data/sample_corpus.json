@@ -1,0 +1,322 @@
+[
+  {
+    "doc_id": "mse-sample-001",
+    "source": "mse",
+    "title": "Different methods to compute $\\sum_{k=1}^\\infty \\frac{1}{k^2}$ (Basel problem)",
+    "body": "The Basel problem asks for the exact sum of the reciprocals of the squares of the positive integers: $$\\sum_{k=1}^\\infty \\frac{1}{k^2} = \\frac{\\pi^2}{6} = \\zeta(2).$$ Classic proofs include Euler's product expansion of $\\frac{\\sin x}{x} = \\prod_{n=1}^\\infty \\left(1 - \\frac{x^2}{n^2 \\pi^2}\\right)$, Parseval's identity on $f(x)=x$, and double integration of $\\int_0^1 \\int_0^1 \\frac{dx\\,dy}{1-xy}$.",
+    "url": "https://math.stackexchange.com/questions/8337",
+    "tags": ["calculus", "sequences-and-series", "basel-problem", "zeta-function"],
+    "score": 1420,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-002",
+    "source": "mse",
+    "title": "Evaluating the Dirichlet integral $\\int_0^\\infty \\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{2}$",
+    "body": "How can we evaluate the improper integral $$\\int_0^\\infty \\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{2}$$ without residue calculus? A standard approach introduces a damping parameter $I(t) = \\int_0^\\infty e^{-tx} \\frac{\\sin x}{x}\\,dx$ (Feynman's trick) and differentiates under the integral sign to obtain $I'(t) = -\\frac{1}{1+t^2}$, hence $I(t) = \\frac{\\pi}{2} - \\arctan t$.",
+    "url": "https://math.stackexchange.com/questions/8467",
+    "tags": ["calculus", "integration", "improper-integrals", "dirichlet-integral"],
+    "score": 890,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-003",
+    "source": "mse",
+    "title": "Proving $\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$ (Gaussian integral)",
+    "body": "Let $I = \\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx$. Squaring and switching to polar coordinates $x = r\\cos\\theta$, $y = r\\sin\\theta$ gives $$I^2 = \\int_0^{2\\pi} \\int_0^\\infty e^{-r^2} r\\,dr\\,d\\theta = \\pi,$$ so $I = \\sqrt{\\pi}$. Consequently $\\int_0^\\infty e^{-a x^2}\\,dx = \\frac{1}{2}\\sqrt{\\frac{\\pi}{a}}$ for $a > 0$.",
+    "url": "https://math.stackexchange.com/questions/1234",
+    "tags": ["calculus", "integration", "gaussian-integral", "probability"],
+    "score": 760,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-004",
+    "source": "mse",
+    "title": "Proof of the Cauchy-Schwarz inequality in inner product spaces",
+    "body": "For any vectors $u, v$ in a real or complex inner product space, $$|\\langle u, v \\rangle|^2 \\le \\langle u, u \\rangle \\langle v, v \\rangle.$$ In Euclidean space $\\mathbb{R}^n$, this reads $$\\left(\\sum_{i=1}^n a_i b_i\\right)^2 \\le \\left(\\sum_{i=1}^n a_i^2\\right)\\left(\\sum_{i=1}^n b_i^2\\right),$$ with equality if and only if $u$ and $v$ are linearly dependent.",
+    "url": "https://math.stackexchange.com/questions/4012",
+    "tags": ["linear-algebra", "inequality", "inner-product-spaces", "cauchy-schwarz"],
+    "score": 610,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-005",
+    "source": "mse",
+    "title": "How to prove Euler's formula $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$?",
+    "body": "Using the Maclaurin series $e^z = \\sum_{n=0}^\\infty \\frac{z^n}{n!}$ with $z = i\\theta$, separating even and odd powers yields $$e^{i\\theta} = \\sum_{k=0}^\\infty \\frac{(-1)^k \\theta^{2k}}{(2k)!} + i \\sum_{k=0}^\\infty \\frac{(-1)^k \\theta^{2k+1}}{(2k+1)!} = \\cos\\theta + i\\sin\\theta.$$ Setting $\\theta = \\pi$ gives $e^{i\\pi} + 1 = 0$.",
+    "url": "https://math.stackexchange.com/questions/5021",
+    "tags": ["complex-analysis", "power-series", "trigonometry", "euler-formula"],
+    "score": 530,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-006",
+    "source": "mse",
+    "title": "Evaluating the Gamma function reflection formula $\\Gamma(z)\\Gamma(1-z) = \\frac{\\pi}{\\sin(\\pi z)}$",
+    "body": "Euler's reflection formula states that for any non-integer complex number $z \\notin \\mathbb{Z}$, $$\\Gamma(z)\\Gamma(1-z) = \\frac{\\pi}{\\sin(\\pi z)}.$$ Recall $\\Gamma(z) = \\int_0^\\infty t^{z-1} e^{-t}\\,dt$ for $\\Re(z) > 0$. Plugging in $z = \\frac{1}{2}$ yields $\\Gamma\\left(\\frac{1}{2}\\right) = \\sqrt{\\pi}$.",
+    "url": "https://math.stackexchange.com/questions/6110",
+    "tags": ["complex-analysis", "gamma-function", "special-functions"],
+    "score": 480,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-007",
+    "source": "mse",
+    "title": "Why does $\\int_0^1 x^x\\,dx = \\sum_{n=1}^\\infty (-1)^{n-1} n^{-n}$ (Sophomore's dream)?",
+    "body": "Expanding $x^x = e^{x\\ln x} = \\sum_{k=0}^\\infty \\frac{(x\\ln x)^k}{k!}$ and integrating term by term using $\\int_0^1 x^k (\\ln x)^k\\,dx = \\frac{(-1)^k k!}{(k+1)^{k+1}}$ gives $$\\int_0^1 x^x\\,dx = \\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^n}$$ and similarly $\\int_0^1 x^{-x}\\,dx = \\sum_{n=1}^\\infty \\frac{1}{n^n}$.",
+    "url": "https://math.stackexchange.com/questions/7215",
+    "tags": ["calculus", "integration", "power-series", "sophomores-dream"],
+    "score": 520,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-008",
+    "source": "mse",
+    "title": "Proving $\\sum_{k=0}^n \\binom{n}{k}^2 = \\binom{2n}{n}$ (Vandermonde's identity)",
+    "body": "Comparing the coefficient of $x^n$ in $(1+x)^n (1+x)^n = (1+x)^{2n}$ immediately gives $$\\sum_{k=0}^n \\binom{n}{k}^2 = \\binom{2n}{n}.$$ More generally, Vandermonde's identity states $\\sum_{k=0}^r \\binom{m}{k}\\binom{n}{r-k} = \\binom{m+n}{r}$.",
+    "url": "https://math.stackexchange.com/questions/8104",
+    "tags": ["combinatorics", "binomial-coefficients", "generating-functions"],
+    "score": 390,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-009",
+    "source": "mse",
+    "title": "Limit $\\lim_{n\\to\\infty} \\left(1 + \\frac{x}{n}\\right)^n = e^x$ without L'Hopital's rule",
+    "body": "We want to show $$\\lim_{n\\to\\infty} \\left(1 + \\frac{x}{n}\\right)^n = e^x$$ using monotonicity and the binomial theorem. Taking logarithms, $n \\ln\\left(1 + \\frac{x}{n}\\right) \\to x$ since $\\lim_{h\\to 0} \\frac{\\ln(1+h)}{h} = 1$.",
+    "url": "https://math.stackexchange.com/questions/9201",
+    "tags": ["real-analysis", "limits", "sequences-and-series"],
+    "score": 340,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-010",
+    "source": "mse",
+    "title": "Integral $\\int_0^{\\pi/2} \\ln(\\sin x)\\,dx = -\\frac{\\pi}{2}\\ln 2$",
+    "body": "By symmetry $\\int_0^{\\pi/2} \\ln(\\sin x)\\,dx = \\int_0^{\\pi/2} \\ln(\\cos x)\\,dx$. Adding both copies yields $2I = \\int_0^{\\pi/2} \\ln\\left(\\frac{\\sin 2x}{2}\\right)\\,dx = I - \\frac{\\pi}{2}\\ln 2$, therefore $$\\int_0^{\\pi/2} \\ln(\\sin x)\\,dx = -\\frac{\\pi}{2}\\ln 2.$$",
+    "url": "https://math.stackexchange.com/questions/10332",
+    "tags": ["calculus", "integration", "definite-integrals", "trigonometry"],
+    "score": 470,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-011",
+    "source": "mse",
+    "title": "Fermat's Little Theorem: $a^{p-1} \\equiv 1 \\pmod p$",
+    "body": "If $p$ is a prime number and $\\gcd(a, p) = 1$, then $$a^{p-1} \\equiv 1 \\pmod p.$$ Equivalently, $a^p \\equiv a \\pmod p$ for every integer $a$. This follows from Lagrange's theorem applied to the multiplicative group $(\\mathbb{Z}/p\\mathbb{Z})^*$, and generalizes to Euler's theorem $a^{\\varphi(n)} \\equiv 1 \\pmod n$.",
+    "url": "https://math.stackexchange.com/questions/11408",
+    "tags": ["number-theory", "modular-arithmetic", "group-theory"],
+    "score": 310,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-012",
+    "source": "mse",
+    "title": "Stirling's approximation $n! \\sim \\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^n$",
+    "body": "How do we derive Stirling's asymptotic formula $$n! \\sim \\sqrt{2\\pi n} \\left(\\frac{n}{e}\\right)^n$$ as $n \\to \\infty$? One clean route applies Laplace's method to $\\Gamma(n+1) = \\int_0^\\infty x^n e^{-x}\\,dx$, substituting $x = n + t\\sqrt{n}$.",
+    "url": "https://math.stackexchange.com/questions/12509",
+    "tags": ["analysis", "asymptotics", "factorial", "stirling-approximation"],
+    "score": 410,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-013",
+    "source": "mse",
+    "title": "Matrix exponential identity $\\det(e^A) = e^{\\operatorname{tr}(A)}$",
+    "body": "For any square complex matrix $A \\in M_n(\\mathbb{C})$, prove that $$\\det(e^A) = e^{\\operatorname{tr}(A)}.$$ Put $A$ in upper triangular (Schur) form with diagonal entries $\\lambda_1, \\dots, \\lambda_n$; then $e^A$ has eigenvalues $e^{\\lambda_1}, \\dots, e^{\\lambda_n}$, so $\\det(e^A) = \\prod_{i=1}^n e^{\\lambda_i} = e^{\\sum_{i=1}^n \\lambda_i}$.",
+    "url": "https://math.stackexchange.com/questions/13612",
+    "tags": ["linear-algebra", "matrices", "determinant", "matrix-exponential"],
+    "score": 560,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-014",
+    "source": "mse",
+    "title": "Alternating harmonic series $\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n} = \\ln 2$",
+    "body": "Integrate the geometric series $\\frac{1}{1+t} = \\sum_{k=0}^{N-1} (-t)^k + \\frac{(-t)^N}{1+t}$ from $0$ to $1$ and bound the remainder by $\\frac{1}{N+1}$ to conclude $$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n} = \\ln 2.$$",
+    "url": "https://math.stackexchange.com/questions/14720",
+    "tags": ["calculus", "sequences-and-series", "logarithms"],
+    "score": 280,
+    "language": "en"
+  },
+  {
+    "doc_id": "mse-sample-015",
+    "source": "mse",
+    "title": "Solution of the Pythagorean equation $a^2 + b^2 = c^2$ in integers",
+    "body": "Every primitive Pythagorean triple satisfying $$a^2 + b^2 = c^2$$ with $\\gcd(a,b,c)=1$ can be parameterized as $a = m^2 - n^2$, $b = 2mn$, $c = m^2 + n^2$ for coprime integers $m > n > 0$ of opposite parity.",
+    "url": "https://math.stackexchange.com/questions/15801",
+    "tags": ["number-theory", "diophantine-equations", "pythagorean-triples"],
+    "score": 325,
+    "language": "en"
+  },
+  {
+    "doc_id": "mo-sample-001",
+    "source": "mathoverflow",
+    "title": "Intuition behind the functional equation of the Riemann zeta function $\\zeta(s)$",
+    "body": "The completed zeta function $\\xi(s) = \\pi^{-s/2} \\Gamma(s/2) \\zeta(s)$ satisfies the symmetric functional equation $$\\xi(s) = \\xi(1-s),$$ which derives via Mellin transform from the Jacobi theta modular transformation $\\theta(1/t) = \\sqrt{t}\\,\\theta(t)$, where $\\theta(t) = \\sum_{n \\in \\mathbb{Z}} e^{-\\pi n^2 t}$.",
+    "url": "https://mathoverflow.net/questions/2014",
+    "tags": ["nt.number-theory", "riemann-zeta", "modular-forms", "harmonic-analysis"],
+    "score": 640,
+    "language": "en"
+  },
+  {
+    "doc_id": "mo-sample-002",
+    "source": "mathoverflow",
+    "title": "Applications of the Poisson summation formula $\\sum_{n\\in\\mathbb{Z}} f(n) = \\sum_{k\\in\\mathbb{Z}} \\hat{f}(k)$",
+    "body": "For a Schwartz function $f \\in \\mathcal{S}(\\mathbb{R})$ with Fourier transform $\\hat{f}(\\xi) = \\int_{-\\infty}^\\infty f(x) e^{-2\\pi i x \\xi}\\,dx$, Poisson summation states $$\\sum_{n=-\\infty}^\\infty f(n) = \\sum_{k=-\\infty}^\\infty \\hat{f}(k).$$ This unifies theta function modularity, lattice point counting, and the Selberg trace formula.",
+    "url": "https://mathoverflow.net/questions/3128",
+    "tags": ["ca.classical-analysis-and-odes", "nt.number-theory", "fourier-analysis"],
+    "score": 415,
+    "language": "en"
+  },
+  {
+    "doc_id": "mo-sample-003",
+    "source": "mathoverflow",
+    "title": "Atiyah-Singer index theorem and $\\operatorname{ind}(D) = \\int_M \\hat{A}(TM)\\operatorname{ch}(E)$",
+    "body": "The Atiyah-Singer index theorem equates the analytical index $\\dim \\ker D - \\dim \\operatorname{coker} D$ of an elliptic Dirac operator on a closed oriented spin manifold $M$ to the topological integral $$\\operatorname{ind}(D) = \\int_M \\hat{A}(TM) \\wedge \\operatorname{ch}(E).$$",
+    "url": "https://mathoverflow.net/questions/4290",
+    "tags": ["dg.differential-geometry", "at.algebraic-topology", "index-theory"],
+    "score": 380,
+    "language": "en"
+  },
+  {
+    "doc_id": "mo-sample-004",
+    "source": "mathoverflow",
+    "title": "Why is the Prime Number Theorem $\\pi(x) \\sim \\frac{x}{\\ln x}$ equivalent to non-vanishing on $\\Re(s)=1$?",
+    "body": "Through the logarithmic derivative $-\\frac{\\zeta'(s)}{\\zeta(s)} = \\sum_{n=1}^\\infty \\frac{\\Lambda(n)}{n^s}$ and Newman's Tauberian theorem, proving $\\zeta(1+it) \\neq 0$ for all $t \\in \\mathbb{R}$ implies $\\psi(x) \\sim x$, hence $$\\pi(x) \\sim \\frac{x}{\\ln x}.$$",
+    "url": "https://mathoverflow.net/questions/5401",
+    "tags": ["nt.number-theory", "prime-number-theorem", "analytic-number-theory"],
+    "score": 295,
+    "language": "en"
+  },
+  {
+    "doc_id": "mo-sample-005",
+    "source": "mathoverflow",
+    "title": "Stokes' theorem on manifolds $\\int_M d\\omega = \\int_{\\partial M} \\omega$ and de Rham cohomology",
+    "body": "Generalized Stokes' theorem $$\\int_M d\\omega = \\int_{\\partial M} \\omega$$ shows that integration gives a well-defined pairing between de Rham cohomology $H^k_{\\mathrm{dR}}(M)$ and singular homology $H_k(M; \\mathbb{R})$, subsuming Green's theorem, the divergence theorem, and the fundamental theorem of calculus.",
+    "url": "https://mathoverflow.net/questions/6512",
+    "tags": ["dg.differential-geometry", "differential-forms", "cohomology"],
+    "score": 350,
+    "language": "en"
+  },
+  {
+    "doc_id": "mo-sample-006",
+    "source": "mathoverflow",
+    "title": "Heat equation fundamental solution $\\partial_t u = \\Delta u$ on $\\mathbb{R}^n$",
+    "body": "The Cauchy problem $\\frac{\\partial u}{\\partial t} = \\Delta u$ with $u(x,0) = f(x)$ has solution $u(x,t) = (\\Phi_t * f)(x)$, where the heat kernel is $$\\Phi(x,t) = \\frac{1}{(4\\pi t)^{n/2}} e^{-\\frac{|x|^2}{4t}}$$ for $t > 0$.",
+    "url": "https://mathoverflow.net/questions/7623",
+    "tags": ["ap.analysis-of-pdes", "heat-equation", "parabolic-pdes"],
+    "score": 270,
+    "language": "en"
+  },
+  {
+    "doc_id": "zhihu-sample-001",
+    "source": "zhihu",
+    "title": "如何直观地证明巴塞尔问题 $\\sum_{n=1}^\\infty \\frac{1}{n^2} = \\frac{\\pi^2}{6}$？",
+    "body": "巴塞尔问题求所有正整数平方倒数之和：$$\\sum_{n=1}^\\infty \\frac{1}{n^2} = \\frac{\\pi^2}{6}.$$ 除了欧拉把 $\\frac{\\sin x}{x}$ 展开成无穷乘积的经典方法，还有用光学与勾股定理（3Blue1Brown）、傅里叶级数 Parseval 等式以及二重积分 $\\int_0^1 \\int_0^1 \\frac{1}{1-xy}\\,dx\\,dy$ 的优雅证法。",
+    "url": "https://www.zhihu.com/question/20000001",
+    "tags": ["数学分析", "级数", "巴塞尔问题", "欧拉"],
+    "score": 5200,
+    "author": "数学漫步",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-002",
+    "source": "zhihu",
+    "title": "高斯积分 $\\int_{-\\infty}^{+\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$ 有哪些巧妙求法？",
+    "body": "因为 $e^{-x^2}$ 的原函数不是初等函数，所以不能直接用牛顿-莱布尼茨公式。最著名的是泊松的极坐标平方技巧：$$I^2 = \\left(\\int_{-\\infty}^{+\\infty} e^{-x^2}\\,dx\\right)^2 = \\int_0^{2\\pi}\\int_0^{+\\infty} e^{-r^2} r\\,dr\\,d\\theta = \\pi.$$ 也可以用含参变量积分（费曼积分法）或 Beta/Gamma 函数推导。",
+    "url": "https://www.zhihu.com/question/20000002",
+    "tags": ["微积分", "高斯积分", "数学分析", "概率论"],
+    "score": 3840,
+    "author": "分析拾遗",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-003",
+    "source": "zhihu",
+    "title": "狄利克雷积分 $\\int_0^{+\\infty} \\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{2}$ 怎么算最简单？",
+    "body": "狄利克雷积分 $$\\int_0^{+\\infty} \\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{2}$$ 是考研数学和数学分析中的经典反常积分。常见方法有：1) 拉普拉斯变换 / 费曼积分法，构造 $F(a) = \\int_0^{+\\infty} e^{-ax} \\frac{\\sin x}{x}\\,dx$ 求导得 $F'(a) = -\\frac{1}{1+a^2}$；2) 复变函数留数定理；3) 傅里叶变换。",
+    "url": "https://www.zhihu.com/question/20000003",
+    "tags": ["微积分", "反常积分", "狄利克雷积分", "含参变量积分"],
+    "score": 2910,
+    "author": "积分小筑",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-004",
+    "source": "zhihu",
+    "title": "怎么理解拉格朗日中值定理 $f(b) - f(a) = f'(\\xi)(b - a)$？",
+    "body": "如果函数 $f(x)$ 在闭区间 $[a, b]$ 上连续，在开区间 $(a, b)$ 上可导，则至少存在一点 $\\xi \\in (a, b)$ 使得 $$f'(\\xi) = \\frac{f(b) - f(a)}{b - a}.$$ 几何意义非常直观：曲线两端连线（割线）的斜率，必然等于中间某一点处切线的斜率。它是罗尔定理的直接推广。",
+    "url": "https://www.zhihu.com/question/20000004",
+    "tags": ["高等数学", "微分中值定理", "微积分"],
+    "score": 1850,
+    "author": "高数讲堂",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-005",
+    "source": "zhihu",
+    "title": "柯西-施瓦茨不等式 $\\left(\\sum a_i b_i\\right)^2 \\le \\sum a_i^2 \\sum b_i^2$ 的几何本质是什么？",
+    "body": "从向量内积的角度看，$|\\mathbf{u} \\cdot \\mathbf{v}| = |\\mathbf{u}|\\,|\\mathbf{v}|\\,|\\cos\\theta| \\le |\\mathbf{u}|\\,|\\mathbf{v}|$，写成坐标形式就是 $$\\left(\\sum_{i=1}^n x_i y_i\\right)^2 \\le \\left(\\sum_{i=1}^n x_i^2\\right)\\left(\\sum_{i=1}^n y_i^2\\right).$$ 它在概率论中给出相关系数 $|\\rho_{XY}| \\le 1$，在量子力学中则直接导出海森堡不确定性原理。",
+    "url": "https://www.zhihu.com/question/20000005",
+    "tags": ["线性代数", "不等式", "柯西不等式", "内积"],
+    "score": 2430,
+    "author": "几何直观",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-006",
+    "source": "zhihu",
+    "title": "如何通俗理解欧拉公式 $e^{ix} = \\cos x + i\\sin x$？",
+    "body": "把 $e^{ix}$ 看作复平面上的单位圆周运动：当 $x$ 增加时，速度向量 $\\frac{d}{dx} e^{ix} = i e^{ix}$ 始终垂直于位置向量且模长为 1，因此轨迹就是半径为 1 的圆，坐标为 $(\\cos x, \\sin x)$，即 $$e^{ix} = \\cos x + i\\sin x.$$ 当 $x = \\pi$ 时得到 $e^{i\\pi} + 1 = 0$。",
+    "url": "https://www.zhihu.com/question/20000006",
+    "tags": ["复变函数", "欧拉公式", "数学科普"],
+    "score": 6120,
+    "author": "复平面旅人",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-007",
+    "source": "zhihu",
+    "title": "考研数学中常见的欧拉积分 $\\int_0^{\\pi/2} \\ln(\\sin t)\\,dt = -\\frac{\\pi}{2}\\ln 2$ 推导",
+    "body": "利用点火公式的对称性（区间再现公式），令 $I = \\int_0^{\\pi/2} \\ln(\\sin t)\\,dt = \\int_0^{\\pi/2} \\ln(\\cos t)\\,dt$，两式相加并用二倍角公式 $\\sin 2t = 2\\sin t\\cos t$，即可迅速求得 $$\\int_0^{\\pi/2} \\ln(\\sin t)\\,dt = -\\frac{\\pi}{2}\\ln 2.$$",
+    "url": "https://www.zhihu.com/question/20000007",
+    "tags": ["考研数学", "定积分", "区间再现"],
+    "score": 1620,
+    "author": "积分小筑",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-008",
+    "source": "zhihu",
+    "title": "贝叶斯定理 $P(A|B) = \\frac{P(B|A)P(A)}{P(B)}$ 到底强在哪里？",
+    "body": "贝叶斯公式 $$P(A|B) = \\frac{P(B|A)P(A)}{P(B)}$$ 把难以直接观测的后验概率，转化为先验概率 $P(A)$ 与似然 $P(B|A)$ 的乘积。在医疗检测、垃圾邮件过滤、机器学习极大后验估计（MAP）中都是核心工具。",
+    "url": "https://www.zhihu.com/question/20000008",
+    "tags": ["概率论", "统计学", "贝叶斯定理"],
+    "score": 4100,
+    "author": "随机漫步者",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-009",
+    "source": "zhihu",
+    "title": "泰勒展开 $f(x) = \\sum_{n=0}^\\infty \\frac{f^{(n)}(x_0)}{n!}(x - x_0)^n$ 的本质是什么？",
+    "body": "泰勒公式是用多项式在某一点 $x_0$ 附近逐阶逼近光滑函数：$$f(x) = \\sum_{n=0}^\\infty \\frac{f^{(n)}(x_0)}{n!}(x - x_0)^n.$$ 零阶对齐函数值，一阶对齐切线斜率，二阶对齐曲率（凹凸性），以此类推，让多项式在局部与原函数尽可能贴合。",
+    "url": "https://www.zhihu.com/question/20000009",
+    "tags": ["微积分", "泰勒展开", "高等数学"],
+    "score": 3350,
+    "author": "高数讲堂",
+    "language": "zh"
+  },
+  {
+    "doc_id": "zhihu-sample-010",
+    "source": "zhihu",
+    "title": "重要极限 $\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1$ 的证明是否存在循环论证？",
+    "body": "在微积分教材中，$$\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1$$ 通常通过单位圆上的扇形面积夹逼定理 $\\frac{1}{2}\\sin x < \\frac{1}{2}x < \\frac{1}{2}\\tan x$ 来证明，而不能用洛必达法则（因为 $(\\sin x)' = \\cos x$ 本身依赖该极限）。",
+    "url": "https://www.zhihu.com/question/20000010",
+    "tags": ["微积分", "极限", "数学分析", "循环论证"],
+    "score": 2190,
+    "author": "分析拾遗",
+    "language": "zh"
+  }
+]
