@@ -164,28 +164,55 @@ src/mathseek/
 │   ├── stackexchange.py # 官方 Stack Exchange API v2.3 与流式 Posts.xml 导入
 │   └── zhihu.py         # 知乎本地导出（JSON/Markdown/HTML）合规导入
 ├── web/
-│   ├── app.py           # FastAPI 服务与 REST API
-│   └── static/          # 前端页面（KaTeX 渲染、实时预览、OPT 树检查）
+│   ├── app.py           # FastAPI 服务与 REST API（含联网兜底与导入接口）
+│   └── static/          # 前端页面（KaTeX 渲染、实时预览、OPT 树检查、导入弹窗）
+├── web_search.py        # 外部搜索 API 适配（SearXNG/Serper/Tavily/Google CSE/Bing）与兜底链接
 └── cli.py               # 命令行入口
 ```
 
 ## 启用可选联网检索兜底（知乎 / MSE / MathOverflow）
 
 MathSeek 默认仅检索本地 SQLite 索引。当本地库未收录某道新题或知乎回答时：
-- **零配置**：结果页自动提示低匹配，并提供一键跳转 **Approach0 / Google / Bing**（自动附带 `site:zhihu.com`、`site:math.stackexchange.com`、`site:mathoverflow.net` 与转换后的关键词）。
-- **配置外部搜索 API（站内实时检索 + OPT 二次重排）**：支持 `searxng`、`serper`、`tavily`、`google_cse`、`bing`（见 `.env.example`）：
 
-```bash
-# 示例：使用自建 SearXNG
-export MATHSEEK_WEB_SEARCH_PROVIDER=searxng
-export MATHSEEK_WEB_SEARCH_URL=http://localhost:8080
+- **零配置**：结果页自动提示低匹配，并提供一键跳转 **Approach0 / Google / Bing**（自动附带 `site:zhihu.com`、`site:math.stackexchange.com`、`site:mathoverflow.net` 与清洗后的公式关键词）。
+- **配置外部搜索 API（站内实时检索 + OPT 二次重排）**：通过程序专用搜索接口实时拉取结果，用 OPT 算子树重排后直接显示在页面底部，每条支持一键 **「+ 收录到本地库」**。
 
-# 或使用 Serper / Tavily / Bing
-# export MATHSEEK_WEB_SEARCH_PROVIDER=serper
-# export MATHSEEK_WEB_SEARCH_API_KEY=...
+### 支持的搜索服务
 
-mathseek serve
-```
+| 服务 | `MATHSEEK_WEB_SEARCH_PROVIDER` | 说明 | 所需变量 |
+| --- | --- | --- | --- |
+| **Serper**（推荐） | `serper` | 背后为 Google 搜索，注册 [serper.dev](https://serper.dev) 送免费额度，搜 MSE / MathOverflow 效果好 | `MATHSEEK_WEB_SEARCH_API_KEY` |
+| **Tavily** | `tavily` | 面向开发者的搜索 API，[tavily.com](https://tavily.com) 提供每月免费额度 | `MATHSEEK_WEB_SEARCH_API_KEY` |
+| **Bing** | `bing` | 微软 Bing Web Search API | `MATHSEEK_WEB_SEARCH_API_KEY` |
+| **Google CSE** | `google_cse` | Google Programmable Search Engine | `MATHSEEK_WEB_SEARCH_API_KEY`、`MATHSEEK_WEB_SEARCH_CX` |
+| **SearXNG** | `searxng` | 开源自建元搜索引擎（可同时聚合多个引擎，无需第三方 Key） | `MATHSEEK_WEB_SEARCH_URL` |
+
+### 使用 `.env` 自动配置（推荐）
+
+`mathseek serve` 启动时会自动读取当前目录下的 `.env` 文件（`.env` 已加入 `.gitignore`，**切勿将包含真实 API Key 的 `.env` 提交到公开仓库**）：
+
+1. 复制模板：
+   ```bash
+   cp .env.example .env
+   ```
+2. 编辑 `.env`（以 Serper 为例）：
+   ```env
+   MATHSEEK_DB_PATH=mathseek.db
+   MATHSEEK_WEB_SEARCH_PROVIDER=serper
+   MATHSEEK_WEB_SEARCH_API_KEY=你的_SERPER_API_KEY
+   ```
+   如果使用自建 SearXNG：
+   ```env
+   MATHSEEK_WEB_SEARCH_PROVIDER=searxng
+   MATHSEEK_WEB_SEARCH_URL=http://localhost:8080
+   ```
+3. 重启服务：
+   ```bash
+   mathseek serve
+   ```
+4. 打开 `http://127.0.0.1:8000/`，右上角出现 **`· 联网: serper`** 即配置成功。本地最高匹配度较低（`< 0.35` 或无结果）时会自动触发联网检索，也可手动点击 **「联网实时检索」** 按钮。
+
+> 如果想临时覆盖 `.env`，直接在命令前传环境变量即可，例如：`MATHSEEK_WEB_SEARCH_PROVIDER=tavily MATHSEEK_WEB_SEARCH_API_KEY=你的key mathseek serve`。
 
 ## 网页端直接导入数据
 
@@ -204,6 +231,19 @@ mathseek serve
 - `POST /api/ingest` — 批量写入 JSON 文档
 - `POST /api/ingest/file` — 上传解析 `.html` / `.md` / `.json` / `.jsonl`
 - `POST /api/ingest/se` — 从 Stack Exchange 官方 API 拉取并入库
+
+## 常见问题（FAQ）
+
+### 1. 为什么原版 Approach0 能直接搜到几十万道题？
+原版 Approach0 并不是在搜索时实时爬取全网，而是作者在服务器上**提前下载并离线索引**了 MSE、MathOverflow 等平台的公开全量数据包（`Posts.xml` 解压后通常超过 10 GB）。你也可以按上文「Stack Exchange 官方 XML Dump」章节下载全量 dump 并运行 `mathseek ingest se-xml`，再配合 Serper 联网兜底即可获得相近覆盖率。
+
+### 2. 为什么配了 Serper（Google）或用 Bing 还是搜不到某些知乎新回答？
+知乎对近年较新的回答（如 19 位 ID 页面）设置了严格的登录墙与反爬策略，**连 Google 和 Bing 本身往往都没有收录这些页面**（用 `"问题ID"` 精确搜索也返回 0 条）。因此任何依赖外部搜索引擎的接口都无法召回未被收录的页面。
+- **MSE / MathOverflow**（全网公开）：Serper 联网 + 官方 API / `Posts.xml` 即可稳定覆盖。
+- **知乎**（封闭生态）：建议在你自己已登录浏览器浏览到好回答时，按 `Cmd+S` / `Ctrl+S` 保存为 HTML，通过右上角 **「+ 导入数据 → 上传文件」** 或 `mathseek ingest zhihu` 沉淀为你的本地私人数学题库——入库后即可不受反爬和收录限制，支持跨变量 OPT 精准秒搜。
+
+### 3. API Key 会泄露到 GitHub 吗？
+不会，只要你把 Key 写在 `.env` 文件中（已在 `.gitignore` 中排除），或仅在本地终端通过环境变量传入即可。推送代码前可用 `git status` 确认 `.env` 和 `*.db` 均未出现在待提交列表中。
 
 ## 开发与测试
 
