@@ -19,6 +19,7 @@
       </a>
       <div class="topbar-actions">
         <span id="stats-pill" class="stats-pill">Loading index…</span>
+        <button id="import-btn" class="ghost-btn" type="button" title="导入知乎/本地文件或拉取 MSE">+ 导入数据</button>
         <button id="inspect-btn" class="ghost-btn" type="button" title="查看公式算子树 (OPT)">OPT 树检查</button>
         <button id="theme-btn" class="ghost-btn" type="button" title="切换浅色/深色主题">◐</button>
         <a class="ghost-btn" href="https://github.com/Gavin-LingMing/mathseek" target="_blank" rel="noopener">GitHub</a>
@@ -29,7 +30,7 @@
       <section class="hero">
         <h1>用 LaTeX 公式搜索数学世界</h1>
         <p class="subtitle">
-          支持<strong>算子树结构匹配</strong>（交换律归一化、变量重命名、子结构检索）+ <strong>中英双语全文检索</strong> + <strong>可选向量 RRF 混合排序</strong>。
+          <strong>算子树结构匹配</strong>（交换律/分式归一化、变量重命名、子结构检索）+ <strong>中英双语全文</strong> + <strong>可选向量 RRF &amp; 联网兜底</strong>。
         </p>
 
         <form id="search-form" class="search-card">
@@ -77,7 +78,9 @@
       </section>
 
       <section id="meta-bar" class="meta-bar hidden"></section>
+      <section id="notice-bar" class="notice-bar hidden"></section>
       <section id="results" class="results"></section>
+      <section id="web-fallback" class="web-fallback hidden"></section>
     </main>
 
     <footer class="footer">
@@ -85,6 +88,109 @@
         MathSeek · 参考 <a href="https://github.com/approach0" target="_blank" rel="noopener">Approach0</a> 设计理念 · MIT License
       </p>
     </footer>
+  </div>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-backdrop" id="import-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="import-title">导入数学问答到本地索引</h2>
+        <button id="close-import" class="ghost-btn" type="button">✕</button>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="paste">粘贴单篇</button>
+        <button type="button" class="tab" data-tab="file">上传文件 (知乎 HTML/MD/JSON)</button>
+        <button type="button" class="tab" data-tab="se">拉取 MSE / MathOverflow</button>
+      </div>
+
+      <div id="tab-paste" class="tab-panel">
+        <form id="paste-form" class="stack-form">
+          <label>标题
+            <input id="imp-title" type="text" required placeholder="例如：如何计算 \int_0^1 \ln(x)\frac{\ln(1+x)}{1+x^2} dx？" />
+          </label>
+          <div class="form-row-2">
+            <label>来源
+              <select id="imp-source">
+                <option value="zhihu">知乎</option>
+                <option value="mse">MSE</option>
+                <option value="mathoverflow">MathOverflow</option>
+                <option value="custom">自定义笔记</option>
+              </select>
+            </label>
+            <label>原文链接（可选）
+              <input id="imp-url" type="url" placeholder="https://www.zhihu.com/question/..." />
+            </label>
+          </div>
+          <label>标签（逗号分隔，可选）
+            <input id="imp-tags" type="text" placeholder="微积分, 定积分, 对数积分" />
+          </label>
+          <label>正文（支持 $...$ 与 $$...$$ 公式）
+            <textarea id="imp-body" rows="6" required placeholder="粘贴回答内容与 LaTeX 公式..."></textarea>
+          </label>
+          <button type="submit" class="primary-btn">写入索引</button>
+        </form>
+      </div>
+
+      <div id="tab-file" class="tab-panel hidden">
+        <form id="file-form" class="stack-form">
+          <p class="hint">
+            在浏览器打开知乎回答后按 <code>Cmd+S</code> / <code>Ctrl+S</code> 保存为 HTML，或选择导出的 Markdown / JSON / JSONL 文件。知乎 <code>&lt;img eeimg="1"&gt;</code> 公式会自动还原为 <code>$...$</code>。
+          </p>
+          <label>默认来源
+            <select id="file-source">
+              <option value="zhihu">知乎</option>
+              <option value="mse">MSE</option>
+              <option value="mathoverflow">MathOverflow</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          <label>选择文件（支持多选）
+            <input id="file-input" type="file" multiple accept=".html,.htm,.md,.markdown,.json,.jsonl" required />
+          </label>
+          <button type="submit" class="primary-btn">解析并导入</button>
+        </form>
+      </div>
+
+      <div id="tab-se" class="tab-panel hidden">
+        <form id="se-form" class="stack-form">
+          <p class="hint">
+            通过官方 Stack Exchange API v2.3 直接拉取公开高赞题目写入本地库（无需 API Key 每日限 300 次请求）。
+          </p>
+          <div class="form-row-2">
+            <label>站点
+              <select id="se-site">
+                <option value="math">Math Stack Exchange (MSE)</option>
+                <option value="mathoverflow">MathOverflow</option>
+              </select>
+            </label>
+            <label>数量
+              <select id="se-count">
+                <option value="20">20 题</option>
+                <option value="50" selected>50 题</option>
+                <option value="100">100 题</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label>排序
+              <select id="se-sort">
+                <option value="votes" selected>按高赞 (votes)</option>
+                <option value="activity">按活跃 (activity)</option>
+                <option value="hot">按热门 (hot)</option>
+                <option value="creation">按最新 (creation)</option>
+              </select>
+            </label>
+            <label>标签筛选（可选，分号分隔）
+              <input id="se-tagged" type="text" placeholder="例如：integration;calculus" />
+            </label>
+          </div>
+          <button type="submit" class="primary-btn">开始拉取</button>
+        </form>
+      </div>
+
+      <div id="import-status" class="import-status hidden"></div>
+    </div>
   </div>
 
   <!-- OPT Inspector Modal -->
@@ -108,7 +214,7 @@
             <pre id="inspect-tree" class="code-box"></pre>
           </div>
           <div>
-            <h3>Top Leaf-Root Paths & Subtrees</h3>
+            <h3>Top Leaf-Root Paths &amp; Subtrees</h3>
             <pre id="inspect-tokens" class="code-box"></pre>
           </div>
         </div>

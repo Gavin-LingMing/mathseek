@@ -20,7 +20,8 @@
 
 - **LaTeX 容错解析 & 算子树（OPT）**：纯 Python 递归下降解析器，支持 `\frac`、`\sqrt`、上下标、`\sum`/`\int`/`\prod`/`\lim`、三角/对数函数、希腊字母、`\mathbb`/`\mathcal`、`\binom`、`\begin{...}` 环境等，遇到未知宏自动降级不崩溃。
 - **结构归一化与跨变量匹配**：
-  - 结合律扁平化（`+`、`*`）与交换律规范排序（`a + b` = `b + a`、`a >= b` = `b <= a`）。
+  - 结合律扁平化（`+`、`*`）、交换律规范排序（`a + b` = `b + a`、`a >= b` = `b <= a`）。
+  - **分式代数归一化**：`a * (b / c) → (a * b) / c` 与嵌套分式化简，因此 `\ln(x)\frac{\ln(1+x)}{1+x^2}` 与 `\frac{\ln x \ln(1+x)}{1+x^2}` 精准等价（相似度 `1.0`）。
   - Alpha 重命名（`x^2 + y^2 = r^2` 命中 `a^2 + b^2 = c^2`）。
   - 子树指纹与叶到根路径（`E:` 精确路径、`A:` 抽象路径、`S:`/`T:` 子树哈希），支持子结构检索与算子加权。
 - **中英双语全文检索**：基于 SQLite FTS5，内置 CJK 二元切分（bigram）+ 英文分词，零外部 C 扩展依赖即可检索中文数学内容。
@@ -168,13 +169,41 @@ src/mathseek/
 └── cli.py               # 命令行入口
 ```
 
+## 启用可选联网检索兜底（知乎 / MSE / MathOverflow）
+
+MathSeek 默认仅检索本地 SQLite 索引。当本地库未收录某道新题或知乎回答时：
+- **零配置**：结果页自动提示低匹配，并提供一键跳转 **Approach0 / Google / Bing**（自动附带 `site:zhihu.com`、`site:math.stackexchange.com`、`site:mathoverflow.net` 与转换后的关键词）。
+- **配置外部搜索 API（站内实时检索 + OPT 二次重排）**：支持 `searxng`、`serper`、`tavily`、`google_cse`、`bing`（见 `.env.example`）：
+
+```bash
+# 示例：使用自建 SearXNG
+export MATHSEEK_WEB_SEARCH_PROVIDER=searxng
+export MATHSEEK_WEB_SEARCH_URL=http://localhost:8080
+
+# 或使用 Serper / Tavily / Bing
+# export MATHSEEK_WEB_SEARCH_PROVIDER=serper
+# export MATHSEEK_WEB_SEARCH_API_KEY=...
+
+mathseek serve
+```
+
+## 网页端直接导入数据
+
+点击页面右上角 **「+ 导入数据」**，支持三种方式：
+1. **粘贴单篇**：直接输入标题、来源、链接与含 `$...$` 的正文。
+2. **上传文件**：在浏览器 `Cmd+S` / `Ctrl+S` 保存知乎回答为 HTML 后直接上传（自动还原 `<img eeimg="1">` 公式），也支持 `.md` / `.json` / `.jsonl`。
+3. **在线拉取 MSE / MathOverflow**：一键通过官方 Stack Exchange API 拉取高赞/活跃/热门或指定标签题目入库。
+
 ## REST API
 
 - `GET /api/health` — 健康检查
 - `GET /api/stats` — 索引统计（文档数、公式数、路径数、向量数、各来源分布）
-- `GET /api/search?q=...&mode=hybrid&source=all&limit=20` — 检索接口
+- `GET /api/search?q=...&mode=hybrid&source=all&limit=20` — 本地检索接口（附带 `low_confidence` 与 `fallback_links`）
+- `GET /api/web-search?q=...&source=zhihu&limit=10` — 调用已配置的外部搜索 API 并用 OPT 重排
 - `POST /api/parse` — 解析 LaTeX 并返回 OPT 树及路径特征
 - `POST /api/ingest` — 批量写入 JSON 文档
+- `POST /api/ingest/file` — 上传解析 `.html` / `.md` / `.json` / `.jsonl`
+- `POST /api/ingest/se` — 从 Stack Exchange 官方 API 拉取并入库
 
 ## 开发与测试
 

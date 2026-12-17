@@ -142,18 +142,37 @@ def token_weight(token: str) -> float:
     return base * depth_bonus * op_boost
 
 
-def extract_features(latex: str) -> FormulaFeatures:
-    """Parse LaTeX and compute Approach0-style structural features."""
-    tree = parse_latex(latex)
-    normalized = normalize_opt(tree)
-    abstracted = abstract_opt(normalized)
-    alpha = alpha_rename_opt(normalized)
-
+def _collect_all_tokens(norm_node: OPTNode, abs_node: OPTNode, alpha_node: OPTNode) -> Counter[str]:
     tokens: Counter[str] = Counter()
-    _collect_leaf_root_paths(normalized, "E", tokens)
-    _collect_leaf_root_paths(abstracted, "A", tokens)
-    _collect_subtrees(alpha, "S", tokens)
-    _collect_subtrees(abstracted, "T", tokens)
+    _collect_leaf_root_paths(norm_node, "E", tokens)
+    _collect_leaf_root_paths(abs_node, "A", tokens)
+    _collect_subtrees(alpha_node, "S", tokens)
+    _collect_subtrees(abs_node, "T", tokens)
+    return tokens
+
+
+def extract_features(latex: str) -> FormulaFeatures:
+    """Parse LaTeX and compute Approach0-style structural features.
+
+    Combines tokens from both the fraction-folded OPT (so `a*(b/c)` matches `(a*b)/c`)
+    and the unfolded OPT (so `\\frac{\\sin x}{x}` remains a literal subtree inside
+    `\\int_0^\\infty \\frac{\\sin x}{x} dx`).
+    """
+    tree = parse_latex(latex)
+    normalized = normalize_opt(tree, fold_fractions=True)
+    abstracted = abstract_opt(normalized, fold_fractions=True)
+    alpha = alpha_rename_opt(normalized, fold_fractions=True)
+
+    tokens = _collect_all_tokens(normalized, abstracted, alpha)
+
+    unfolded = normalize_opt(tree, fold_fractions=False)
+    if _serialize_tree(unfolded) != _serialize_tree(normalized):
+        u_abs = abstract_opt(unfolded, fold_fractions=False)
+        u_alpha = alpha_rename_opt(unfolded, fold_fractions=False)
+        u_tokens = _collect_all_tokens(unfolded, u_abs, u_alpha)
+        for tok, tf in u_tokens.items():
+            if tf > tokens[tok]:
+                tokens[tok] = tf
 
     # Cap extreme formulas so one huge matrix cannot explode the inverted index.
     if len(tokens) > 400:

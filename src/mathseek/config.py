@@ -16,6 +16,10 @@ class Settings:
     embed_model: str
     st_model: str
     se_api_key: str
+    web_search_provider: str
+    web_search_api_key: str
+    web_search_url: str
+    web_search_cx: str
 
     @classmethod
     def from_env(cls, db_path: str | Path | None = None) -> "Settings":
@@ -28,4 +32,8 @@ class Settings:
             embed_model=os.getenv("MATHSEEK_EMBED_MODEL", "text-embedding-3-small").strip(),
             st_model=os.getenv("MATHSEEK_ST_MODEL", "BAAI/bge-m3").strip(),
             se_api_key=os.getenv("MATHSEEK_SE_API_KEY", "").strip(),
+            web_search_provider=os.getenv("MATHSEEK_WEB_SEARCH_PROVIDER", "none").strip().lower(),
+            web_search_api_key=os.getenv("MATHSEEK_WEB_SEARCH_API_KEY", "").strip(),
+            web_search_url=os.getenv("MATHSEEK_WEB_SEARCH_URL", "").strip().rstrip("/"),
+            web_search_cx=os.getenv("MATHSEEK_WEB_SEARCH_CX", "").strip(),
         )

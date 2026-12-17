@@ -45,6 +45,14 @@ def test_inequality_normalization() -> None:
     assert f1.exact_hash == f2.exact_hash
 
 
+def test_fraction_folding_normalization() -> None:
+    f1 = extract_features(r"\int_{0}^{1}\ln(x)\frac{\ln(1+x)}{1+x^{2}}\,dx")
+    f2 = extract_features(r"\int_0^1 \frac{\ln x \ln(1+x)}{1+x^2} dx")
+    assert f1.exact_hash == f2.exact_hash
+    sim, _ = score_formula_pair(f1, f2)
+    assert sim == 1.0
+
+
 def test_malformed_latex_does_not_crash() -> None:
     feat = extract_features(r"\frac{a+}{ \unknownmacro \begin{matrix} 1 & 2")
     assert feat.node_count >= 1
