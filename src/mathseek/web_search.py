@@ -71,6 +71,17 @@ def _infer_source_from_url(url: str) -> str:
     return "web"
 
 
+def _replace_simple_fracs(s: str) -> str:
+    """Replace innermost `\\frac{a}{b}` with `a/b` for readable web-search terms."""
+    pattern = re.compile(r"\\(?:frac|dfrac|tfrac)\s*\{([^{}]*)\}\s*\{([^{}]*)\}")
+    for _ in range(4):
+        new_s, count = pattern.subn(r" \1/\2 ", s)
+        s = new_s
+        if count == 0:
+            break
+    return s
+
+
 def latex_to_search_terms(raw_query: str) -> str:
     """Convert LaTeX math into clean, search-engine-friendly keywords."""
     text_part, formulas = split_query(raw_query)
@@ -79,18 +90,27 @@ def latex_to_search_terms(raw_query: str) -> str:
         parts.append(text_part)
     for f in formulas:
         cleaned = f
-        cleaned = re.sub(r"\\(?:left|right|displaystyle|textstyle|limits|nolimits|mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname)\b", " ", cleaned)
+        cleaned = re.sub(
+            r"\\(?:left|right|displaystyle|textstyle|limits|nolimits|mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname)\b",
+            " ",
+            cleaned,
+        )
         cleaned = re.sub(r"\\[,;:! ]", " ", cleaned)
+        cleaned = _replace_simple_fracs(cleaned)
         cleaned = re.sub(r"\\(?:frac|dfrac|tfrac)\b", " ", cleaned)
-        # Compact single-token braces first: `_{0}^{1}` -> `_0^1`, `x^{2}` -> `x^2`
+        # Compact single-token exponents/subscripts: `x^{2}` -> `x^2`, `_{0}` -> `_0`
         cleaned = re.sub(r"([_^])\{\s*([a-zA-Z0-9\\]+)\s*\}", r"\1\2", cleaned)
         # Keep readable command names (`\int` -> `int`, `\ln` -> `ln`, `\pi` -> `pi`)
         cleaned = re.sub(r"\\([a-zA-Z]+)", r" \1 ", cleaned)
+        # Replace braces and standalone `_` / `^`
         cleaned = cleaned.replace("{", " ").replace("}", " ")
-        # Remove stray spaces immediately before `(` or around `^`/`_`
+        cleaned = re.sub(r"([_^])\s+", " ", cleaned)
         cleaned = re.sub(r"\s*([_^])\s*", r"\1", cleaned)
-        cleaned = re.sub(r"\b(sin|cos|tan|ln|log|exp|sqrt)\s+\(", r"\1(", cleaned)
+        # Remove leading `-` before a token (Google interprets `-pi` as "exclude pi")
+        cleaned = re.sub(r"(^|[\s_(])-\s*([a-zA-Z0-9])", r"\1\2", cleaned)
+        cleaned = re.sub(r"\b(sin|cos|tan|arctan|arcsin|arccos|ln|log|exp|sqrt)\s+\(", r"\1(", cleaned)
         cleaned = re.sub(r"\b(d)\s+([xyztuv])\b", r"\1\2", cleaned)
+        cleaned = re.sub(r"\s*/\s*", "/", cleaned)
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
         if cleaned:
             parts.append(cleaned)
