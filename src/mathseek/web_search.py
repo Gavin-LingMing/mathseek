@@ -79,13 +79,18 @@ def latex_to_search_terms(raw_query: str) -> str:
         parts.append(text_part)
     for f in formulas:
         cleaned = f
-        cleaned = re.sub(r"\\(?:left|right|displaystyle|textstyle|limits|nolimits)\b", " ", cleaned)
+        cleaned = re.sub(r"\\(?:left|right|displaystyle|textstyle|limits|nolimits|mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname)\b", " ", cleaned)
         cleaned = re.sub(r"\\[,;:! ]", " ", cleaned)
         cleaned = re.sub(r"\\(?:frac|dfrac|tfrac)\b", " ", cleaned)
-        cleaned = re.sub(r"\\(?:mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname)\s*\{([^{}]*)\}", r" \1 ", cleaned)
+        # Compact single-token braces first: `_{0}^{1}` -> `_0^1`, `x^{2}` -> `x^2`
+        cleaned = re.sub(r"([_^])\{\s*([a-zA-Z0-9\\]+)\s*\}", r"\1\2", cleaned)
         # Keep readable command names (`\int` -> `int`, `\ln` -> `ln`, `\pi` -> `pi`)
         cleaned = re.sub(r"\\([a-zA-Z]+)", r" \1 ", cleaned)
-        cleaned = cleaned.replace("{", " ").replace("}", " ").replace("_", " ").replace("^", "^")
+        cleaned = cleaned.replace("{", " ").replace("}", " ")
+        # Remove stray spaces immediately before `(` or around `^`/`_`
+        cleaned = re.sub(r"\s*([_^])\s*", r"\1", cleaned)
+        cleaned = re.sub(r"\b(sin|cos|tan|ln|log|exp|sqrt)\s+\(", r"\1(", cleaned)
+        cleaned = re.sub(r"\b(d)\s+([xyztuv])\b", r"\1\2", cleaned)
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
         if cleaned:
             parts.append(cleaned)
@@ -202,12 +207,15 @@ class SerperSearcher:
             raise ValueError("MATHSEEK_WEB_SEARCH_API_KEY is required for Serper")
         self.api_key = api_key
 
-    def search(self, query: str, limit: int = 10) -> list[dict[str, str]]:
+    def search(self, query: str, limit: int = 10, lang: str | None = None) -> list[dict[str, str]]:
+        payload: dict[str, Any] = {"q": query, "num": min(20, max(1, limit))}
+        if lang:
+            payload["hl"] = lang
         data = _http_json(
             "https://google.serper.dev/search",
             method="POST",
             headers={"X-API-KEY": self.api_key},
-            body={"q": query, "num": min(20, max(1, limit))},
+            body=payload,
         )
         out: list[dict[str, str]] = []
         for item in data.get("organic", [])[:limit]:
@@ -327,7 +335,12 @@ def search_web_and_rerank(
     terms = latex_to_search_terms(raw_query)
     clause = _site_filter_clause(source)
     scoped_query = f"{clause} {terms}".strip() if clause else terms
-    raw_hits = searcher.search(scoped_query, limit=limit)
+    if isinstance(searcher, SerperSearcher) and (
+        (source and source.lower() == "zhihu") or re.search(r"[\u4e00-\u9fff]", raw_query)
+    ):
+        raw_hits = searcher.search(scoped_query, limit=limit, lang="zh-cn")
+    else:
+        raw_hits = searcher.search(scoped_query, limit=limit)
 
     _, q_formulas = split_query(raw_query)
     q_feats = [extract_features(f) for f in q_formulas]

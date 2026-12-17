@@ -67,7 +67,8 @@ def test_searxng_search_and_opt_rerank() -> None:
     assert results[0].source == "zhihu"
 
 
-def test_web_search_and_file_ingest_endpoints(tmp_path: Path) -> None:
+def test_web_search_and_file_ingest_endpoints(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("MATHSEEK_WEB_SEARCH_PROVIDER", "none")
     app = create_app(db_path=tmp_path / "ws.db")
     client = TestClient(app)
 

@@ -7,6 +7,30 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def _load_dotenv(env_path: Path | None = None) -> None:
+    """Load simple KEY=VALUE lines from `.env` without overriding existing env vars."""
+    candidates = [env_path] if env_path is not None else [Path.cwd() / ".env"]
+    for path in candidates:
+        if path is None or not path.is_file():
+            continue
+        for raw_line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip()
+            if not key:
+                continue
+            # Strip inline comments only when value is unquoted.
+            if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+                val = val[1:-1]
+            elif " #" in val:
+                val = val.split(" #", 1)[0].strip()
+            os.environ.setdefault(key, val)
+        break
+
+
 @dataclass(frozen=True)
 class Settings:
     db_path: Path
@@ -23,6 +47,7 @@ class Settings:
 
     @classmethod
     def from_env(cls, db_path: str | Path | None = None) -> "Settings":
+        _load_dotenv()
         resolved_db = Path(db_path or os.getenv("MATHSEEK_DB_PATH", "mathseek.db"))
         return cls(
             db_path=resolved_db,
